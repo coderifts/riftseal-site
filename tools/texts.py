@@ -10,6 +10,9 @@ NAV = [
 ]
 
 FOOTER = [
+    ("For auditors", "auditors.html"),
+    ("For engineering teams", "teams.html"),
+    ("For platform teams", "platform.html"),
     ("Keys", "keys.html"),
     ("Security", "security.html"),
     ("Documentation on GitHub", "https://github.com/coderifts/riftseal"),
@@ -29,6 +32,9 @@ RECEIPT = {
         ("receipt_seq", "1, previous 4747e6b0…", "This receipt's position in the chain and the digest of the previous one."),
         ("ceiling", "decision_observe", "The strongest claim this receipt supports: the approval and the observed outcome, not that the platform could not have merged otherwise."),
         ("log_completeness", "unproven", "Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."),
+        ("signers", "issuer, executor, countersigner: SIGNATURE_VALID", "Each of the three signing keys is checked on its own; a bad byte in one signature changes that signer's verdict and the receipt's."),
+        ("as of", "1796995245, source nts", "The instant the verifier evaluated key and mandate status at, read from an authenticated network time source, not from the clock of the machine."),
+        ("inputs", "10 digests", "The ten elements the verifier read and hashed: permit, policy, mandate, mandate history, receipt, key register, writer baseline, countersignature, revocation snapshot, key-status snapshot."),
         ("verifier", "SIGNATURE_VALID, exit 0", "The verdict of the offline verifier run with the operator's published keys, and its exit code."),
     ],
     "caption": "A real receipt of the demo deployment, as the verifier reads it. Move the pointer or focus any field to read what it proves.",
@@ -283,6 +289,80 @@ countersign valid. A second key, independent of the executor, countersigned the 
 log_completeness unproven. This receipt is evidence about itself. It does not prove that every merge in the repository has a receipt. That claim needs an anchored log, which this deployment does not publish yet; the verifier reports the gap rather than assuming it away.
 
 as_of, source nts. The time the verifier used for key and mandate status came from a network time source recorded in the bundle, not from your clock and not from ours.
+
+## The verifier's full output
+
+Everything the verifier printed for this receipt on 14 December 2026, 1650 bytes on one line, shown here with line breaks only. The ten inputs are the elements it read and hashed; `solo` names the profile of the deployment and the substitute control it declares; the two `_evaluation` fields say that key status and mandate status were checked, not assumed.
+
+    {
+      "as_of": {
+        "source": "nts",
+        "value": 1796995245
+      },
+      "countersign": "valid",
+      "inputs": [
+        {
+          "digest": "ovsdSK-u8bvwxfMVL5PFs2s-c4T2EwUf6JPOTIwchBI",
+          "typ": "application/vnd.riftseal.countersignature.v1+cwt"
+        },
+        {
+          "digest": "8KLlq1RkxC8MeDLzfU3k3Y6B2zuPNbAXAzDhwqDsW3U",
+          "typ": "application/vnd.riftseal.key-register.v1+cwt"
+        },
+        {
+          "digest": "kRwVtfWmJ28pi4e-6vT0SJ3kE8pH-ca6iFJP-UP-Prs",
+          "typ": "application/vnd.riftseal.key-status-snapshot.v1+cwt"
+        },
+        {
+          "digest": "1_OL7rPgqzbqYHM4Wt5HgVo9hZvvWCPyEpHNvV5f3XQ",
+          "typ": "application/vnd.riftseal.mandate-history.v1+cwt"
+        },
+        {
+          "digest": "sOFoFx-b08SO5SgPzgqq1To9C_9c-tVwfPHSAke1BLc",
+          "typ": "application/vnd.riftseal.mandate.v1+cwt"
+        },
+        {
+          "digest": "BA-hfEYKEQMpVA2gehUu5LJmFXa4H2sN_6UVfQxpSh4",
+          "typ": "application/vnd.riftseal.permit.v1+cwt"
+        },
+        {
+          "digest": "QRXoyPSkxj_iNMjzTMxVbkCZzXPUAiw0fo6S-akyVAA",
+          "typ": "application/vnd.riftseal.policy.v1+cwt"
+        },
+        {
+          "digest": "Nu8pIYGA_2mUJG1f9uSt3QxLX1FZQ2z8hUGYgnbNxkM",
+          "typ": "application/vnd.riftseal.receipt.v1+cwt"
+        },
+        {
+          "digest": "gI8icjIBtwTb8leA8r7zv4zx6xupti71WT9EdOtyAcs",
+          "typ": "application/vnd.riftseal.revocation-snapshot.v1+cwt"
+        },
+        {
+          "digest": "gf9Z2hOYtbm-uPOmkQc_rSDnt5u0iw8Z5Ls9tTAvE0Y",
+          "typ": "application/vnd.riftseal.writer-baseline.v1+cwt"
+        }
+      ],
+      "key_status_evaluation": "evaluated",
+      "log_completeness": "unproven",
+      "mandate_status_evaluation": "evaluated",
+      "mip_version": "riftseal-mip/1.0",
+      "proves": "decision",
+      "proves_ceiling": "decision_observe",
+      "receipt_verdict": "SIGNATURE_VALID",
+      "signers": {
+        "countersigner": "SIGNATURE_VALID",
+        "executor": "SIGNATURE_VALID",
+        "issuer": "SIGNATURE_VALID"
+      },
+      "solo": {
+        "credential_id": "KTIwIou9JrM7mV6TEBrIOQ",
+        "profile": "solo",
+        "substitutes": [
+          "sampling"
+        ]
+      },
+      "verifier_version": "riftseal-verify/0.1.0"
+    }
 
 ## 6. Try to break it
 

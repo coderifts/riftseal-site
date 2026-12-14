@@ -9,7 +9,6 @@ OUT = os.path.join(HERE, "..")
 os.makedirs(OUT, exist_ok=True)
 CSS = open(os.path.join(HERE, "styles-ext.css"), encoding="utf-8").read()
 
-MARK_SVG = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 9v14M21 9v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 12.5 18.5 19.5" stroke="#EC3A13" stroke-width="2.6" stroke-linecap="round"/></svg>'
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">')
@@ -43,17 +42,19 @@ def nav_html(current):
         cur = ' aria-current="page"' if href == current else ''
         items.append(f'<li><a href="{href}"{cur}>{html.escape(label)}</a></li>')
     brand_cur = ' aria-current="page"' if current == 'index.html' else ''
-    return (f'<header class="top-nav"><div class="container top-nav-inner"><a class="brand" href="index.html"{brand_cur}>RiftSeal</a>'
+    return (f'<header class="top-nav"><div class="container top-nav-inner"><span class="brand-group"><a class="brand" href="index.html"{brand_cur}><img class="brand-mark" src="favicon.svg" alt="" width="22" height="22">RiftSeal</a>'
+            f'<a class="by-parent" href="https://coderifts.com/">by CodeRifts</a></span>'
             f'<nav aria-label="Primary"><ul class="nav-links">{"".join(items)}</ul></nav></div></header>')
 
 def footer_html():
     links = ''.join(f'<li><a href="{h}">{html.escape(l)}</a></li>' for l, h in FOOTER)
     return (f'<footer class="site-footer"><div class="container footer-inner"><ul class="footer-links">{links}</ul>'
-            f'<span class="by">{MARK_SVG}<span>RiftSeal by CodeRifts. Apache-2.0.</span></span></div></footer>')
+            f'<a class="by" href="https://coderifts.com/"><img class="mark" src="mark-coderifts.svg" alt="CodeRifts" width="20" height="20"><span>RiftSeal by CodeRifts. Apache-2.0.</span></a></div></footer>')
 
 def head_html(title, desc):
     return (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
+            f'<link rel="icon" href="favicon.svg" type="image/svg+xml">'
             f'{FONTS}<style>{CSS}</style>')
 
 def chrome(current, body, title, desc):

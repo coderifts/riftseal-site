@@ -783,7 +783,13 @@ button:focus-visible,
 }
 
 .mark { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
-.by { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink-muted); }
+.by { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink-muted); text-decoration: none; }
+.by:hover { color: var(--color-ink); text-decoration: underline; }
+.brand-group { display: inline-flex; align-items: baseline; gap: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-mark { width: 22px; height: 22px; display: block; }
+.by-parent { font-size: 0.85rem; color: var(--color-ink-muted); text-decoration: none; }
+.by-parent:hover { color: var(--color-ink); text-decoration: underline; }
 .receipt-doc { min-width: 0; }
 .hero-receipt-col, .hero-copy, .command-col, .proof-limits-col, .prose-col { min-width: 0; }
 

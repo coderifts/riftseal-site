@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Check a receipt yourself</title><meta name="description" content="Verify a real receipt of the demo deployment on your own machine, in one command, and read the verdict field by field."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><style>/* Colour and type tokens */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Check a receipt yourself</title><meta name="description" content="Verify a real receipt of the demo deployment on your own machine, in one command, and read the verdict field by field."><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><style>/* Colour and type tokens */
 :root {
   --color-paper: #EDF1EE;
   --color-surface: #F7FAF8;
@@ -783,12 +783,18 @@ button:focus-visible,
 }
 
 .mark { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
-.by { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink-muted); }
+.by { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink-muted); text-decoration: none; }
+.by:hover { color: var(--color-ink); text-decoration: underline; }
+.brand-group { display: inline-flex; align-items: baseline; gap: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-mark { width: 22px; height: 22px; display: block; }
+.by-parent { font-size: 0.85rem; color: var(--color-ink-muted); text-decoration: none; }
+.by-parent:hover { color: var(--color-ink); text-decoration: underline; }
 .receipt-doc { min-width: 0; }
 .hero-receipt-col, .hero-copy, .command-col, .proof-limits-col, .prose-col { min-width: 0; }
 
-</style></head><body><header class="top-nav"><div class="container top-nav-inner"><a class="brand" href="index.html">RiftSeal</a><nav aria-label="Primary"><ul class="nav-links"><li><a href="problem.html">The problem</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="what-it-proves.html">What it proves</a></li><li><a href="check.html" aria-current="page">Check a receipt</a></li><li><a href="auditors.html">Who it is for</a></li><li><a href="get-it.html">Get it</a></li></ul></nav></div></header><main class="prose-page"><div class="container grid-12"><article class="prose-col"><h1>Check a receipt yourself, in one command</h1>
-<p class="lead">This page walks through a real receipt from a live deployment: the one that recorded a merge into coderifts/demo on 11 December 2026. You will download the receipt bundle, download the operator's published keys, and run the verifier. Nothing in the process talks to us, and nothing needs an account.</p><div class="receipt-compact-wrap"><section class="receipt-doc" aria-label="Signed merge receipt"><div class="receipt-doc-header"><div><span class="receipt-doc-title">receipt</span><span class="receipt-doc-subtitle">coderifts/demo, merge of 2026-12-11</span></div><div class="receipt-seal" aria-label="Proves decision"><span class="receipt-seal-top">proves</span><span class="receipt-seal-bottom">decision</span></div></div><div class="receipt-rows"><div class="receipt-row" tabindex="0" data-field="identifier" data-note="Names this one receipt; the file on the public branch carries the same name."><span class="receipt-k">identifier</span><span class="receipt-v">0c939fc9b7b24b11ce36f0516c3f0e35</span></div><div class="receipt-row" tabindex="0" data-field="approved by" data-note="Two credentials named in the mandate signed the approval; key_class B is the credential class the mandate requires."><span class="receipt-k">approved by</span><span class="receipt-v">2 of 2 credentials, key_class B</span></div><div class="receipt-row" tabindex="0" data-field="rendered by" data-note="The approver signed a digest of this rendering, produced by the git translator version 3, not the agent&#x27;s own summary."><span class="receipt-k">rendered by</span><span class="receipt-v">git/3, digest f3e7a5d8…</span></div><div class="receipt-row" tabindex="0" data-field="merged commit" data-note="The commit the software observed on the target branch after the merge."><span class="receipt-k">merged commit</span><span class="receipt-v">41a376cb…</span></div><div class="receipt-row" tabindex="0" data-field="observed via" data-note="The platform event the software observed; the software observed the merge, it did not perform it."><span class="receipt-k">observed via</span><span class="receipt-v">merge_group_destroyed</span></div><div class="receipt-row" tabindex="0" data-field="receipt_seq" data-note="This receipt&#x27;s position in the chain and the digest of the previous one."><span class="receipt-k">receipt_seq</span><span class="receipt-v">1, previous 4747e6b0…</span></div><div class="receipt-row" tabindex="0" data-field="ceiling" data-note="The strongest claim this receipt supports: the approval and the observed outcome, not that the platform could not have merged otherwise."><span class="receipt-k">ceiling</span><span class="receipt-v">decision_observe</span></div><div class="receipt-row" tabindex="0" data-field="log_completeness" data-note="Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."><span class="receipt-k">log_completeness</span><span class="receipt-v">unproven</span></div><div class="receipt-row" tabindex="0" data-field="verifier" data-note="The verdict of the offline verifier run with the operator&#x27;s published keys, and its exit code."><span class="receipt-k">verifier</span><span class="receipt-v verdict">SIGNATURE_VALID, exit 0</span></div></div></section><div class="receipt-explainer" aria-live="polite"><p class="receipt-explainer-field" id="explainer-field">Field annotation</p><p class="receipt-explainer-text" id="explainer-text">A real receipt of the demo deployment, as the verifier reads it. Move the pointer or focus any field to read what it proves.</p></div></div>
+</style></head><body><header class="top-nav"><div class="container top-nav-inner"><span class="brand-group"><a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="22" height="22">RiftSeal</a><a class="by-parent" href="https://coderifts.com/">by CodeRifts</a></span><nav aria-label="Primary"><ul class="nav-links"><li><a href="problem.html">The problem</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="what-it-proves.html">What it proves</a></li><li><a href="check.html" aria-current="page">Check a receipt</a></li><li><a href="auditors.html">Who it is for</a></li><li><a href="get-it.html">Get it</a></li></ul></nav></div></header><main class="prose-page"><div class="container grid-12"><article class="prose-col"><h1>Check a receipt yourself, in one command</h1>
+<p class="lead">This page walks through a real receipt from a live deployment: the one that recorded a merge into coderifts/demo on 11 December 2026. You will download the receipt bundle, download the operator's published keys, and run the verifier. Nothing in the process talks to us, and nothing needs an account.</p><div class="receipt-compact-wrap"><section class="receipt-doc" aria-label="Signed merge receipt"><div class="receipt-doc-header"><div><span class="receipt-doc-title">receipt</span><span class="receipt-doc-subtitle">coderifts/demo, merge of 2026-12-11</span></div><div class="receipt-seal" aria-label="Proves decision"><span class="receipt-seal-top">proves</span><span class="receipt-seal-bottom">decision</span></div></div><div class="receipt-rows"><div class="receipt-row" tabindex="0" data-field="identifier" data-note="Names this one receipt; the file on the public branch carries the same name."><span class="receipt-k">identifier</span><span class="receipt-v">0c939fc9b7b24b11ce36f0516c3f0e35</span></div><div class="receipt-row" tabindex="0" data-field="approved by" data-note="Two credentials named in the mandate signed the approval; key_class B is the credential class the mandate requires."><span class="receipt-k">approved by</span><span class="receipt-v">2 of 2 credentials, key_class B</span></div><div class="receipt-row" tabindex="0" data-field="rendered by" data-note="The approver signed a digest of this rendering, produced by the git translator version 3, not the agent&#x27;s own summary."><span class="receipt-k">rendered by</span><span class="receipt-v">git/3, digest f3e7a5d8…</span></div><div class="receipt-row" tabindex="0" data-field="merged commit" data-note="The commit the software observed on the target branch after the merge."><span class="receipt-k">merged commit</span><span class="receipt-v">41a376cb…</span></div><div class="receipt-row" tabindex="0" data-field="observed via" data-note="The platform event the software observed; the software observed the merge, it did not perform it."><span class="receipt-k">observed via</span><span class="receipt-v">merge_group_destroyed</span></div><div class="receipt-row" tabindex="0" data-field="receipt_seq" data-note="This receipt&#x27;s position in the chain and the digest of the previous one."><span class="receipt-k">receipt_seq</span><span class="receipt-v">1, previous 4747e6b0…</span></div><div class="receipt-row" tabindex="0" data-field="ceiling" data-note="The strongest claim this receipt supports: the approval and the observed outcome, not that the platform could not have merged otherwise."><span class="receipt-k">ceiling</span><span class="receipt-v">decision_observe</span></div><div class="receipt-row" tabindex="0" data-field="log_completeness" data-note="Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."><span class="receipt-k">log_completeness</span><span class="receipt-v">unproven</span></div><div class="receipt-row" tabindex="0" data-field="signers" data-note="Each of the three signing keys is checked on its own; a bad byte in one signature changes that signer&#x27;s verdict and the receipt&#x27;s."><span class="receipt-k">signers</span><span class="receipt-v">issuer, executor, countersigner: SIGNATURE_VALID</span></div><div class="receipt-row" tabindex="0" data-field="as of" data-note="The instant the verifier evaluated key and mandate status at, read from an authenticated network time source, not from the clock of the machine."><span class="receipt-k">as of</span><span class="receipt-v">1796995245, source nts</span></div><div class="receipt-row" tabindex="0" data-field="inputs" data-note="The ten elements the verifier read and hashed: permit, policy, mandate, mandate history, receipt, key register, writer baseline, countersignature, revocation snapshot, key-status snapshot."><span class="receipt-k">inputs</span><span class="receipt-v">10 digests</span></div><div class="receipt-row" tabindex="0" data-field="verifier" data-note="The verdict of the offline verifier run with the operator&#x27;s published keys, and its exit code."><span class="receipt-k">verifier</span><span class="receipt-v verdict">SIGNATURE_VALID, exit 0</span></div></div></section><div class="receipt-explainer" aria-live="polite"><p class="receipt-explainer-field" id="explainer-field">Field annotation</p><p class="receipt-explainer-text" id="explainer-text">A real receipt of the demo deployment, as the verifier reads it. Move the pointer or focus any field to read what it proves.</p></div></div>
 <p>You need Node.js 20 or later.</p>
 <h2>1. Install the verifier</h2>
 <div class="command-block"><code>npm install -g riftseal</code></div>
@@ -814,13 +820,84 @@ button:focus-visible,
 <p>countersign valid. A second key, independent of the executor, countersigned the receipt after it was written.</p>
 <p>log_completeness unproven. This receipt is evidence about itself. It does not prove that every merge in the repository has a receipt. That claim needs an anchored log, which this deployment does not publish yet; the verifier reports the gap rather than assuming it away.</p>
 <p>as_of, source nts. The time the verifier used for key and mandate status came from a network time source recorded in the bundle, not from your clock and not from ours.</p>
+<h2>The verifier's full output</h2>
+<p>Everything the verifier printed for this receipt on 14 December 2026, 1650 bytes on one line, shown here with line breaks only. The ten inputs are the elements it read and hashed; <code>solo</code> names the profile of the deployment and the substitute control it declares; the two <code>_evaluation</code> fields say that key status and mandate status were checked, not assumed.</p>
+<div class="command-block"><code>{
+  &quot;as_of&quot;: {
+    &quot;source&quot;: &quot;nts&quot;,
+    &quot;value&quot;: 1796995245
+  },
+  &quot;countersign&quot;: &quot;valid&quot;,
+  &quot;inputs&quot;: [
+    {
+      &quot;digest&quot;: &quot;ovsdSK-u8bvwxfMVL5PFs2s-c4T2EwUf6JPOTIwchBI&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.countersignature.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;8KLlq1RkxC8MeDLzfU3k3Y6B2zuPNbAXAzDhwqDsW3U&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.key-register.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;kRwVtfWmJ28pi4e-6vT0SJ3kE8pH-ca6iFJP-UP-Prs&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.key-status-snapshot.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;1_OL7rPgqzbqYHM4Wt5HgVo9hZvvWCPyEpHNvV5f3XQ&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.mandate-history.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;sOFoFx-b08SO5SgPzgqq1To9C_9c-tVwfPHSAke1BLc&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.mandate.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;BA-hfEYKEQMpVA2gehUu5LJmFXa4H2sN_6UVfQxpSh4&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.permit.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;QRXoyPSkxj_iNMjzTMxVbkCZzXPUAiw0fo6S-akyVAA&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.policy.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;Nu8pIYGA_2mUJG1f9uSt3QxLX1FZQ2z8hUGYgnbNxkM&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.receipt.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;gI8icjIBtwTb8leA8r7zv4zx6xupti71WT9EdOtyAcs&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.revocation-snapshot.v1+cwt&quot;
+    },
+    {
+      &quot;digest&quot;: &quot;gf9Z2hOYtbm-uPOmkQc_rSDnt5u0iw8Z5Ls9tTAvE0Y&quot;,
+      &quot;typ&quot;: &quot;application/vnd.riftseal.writer-baseline.v1+cwt&quot;
+    }
+  ],
+  &quot;key_status_evaluation&quot;: &quot;evaluated&quot;,
+  &quot;log_completeness&quot;: &quot;unproven&quot;,
+  &quot;mandate_status_evaluation&quot;: &quot;evaluated&quot;,
+  &quot;mip_version&quot;: &quot;riftseal-mip/1.0&quot;,
+  &quot;proves&quot;: &quot;decision&quot;,
+  &quot;proves_ceiling&quot;: &quot;decision_observe&quot;,
+  &quot;receipt_verdict&quot;: &quot;SIGNATURE_VALID&quot;,
+  &quot;signers&quot;: {
+    &quot;countersigner&quot;: &quot;SIGNATURE_VALID&quot;,
+    &quot;executor&quot;: &quot;SIGNATURE_VALID&quot;,
+    &quot;issuer&quot;: &quot;SIGNATURE_VALID&quot;
+  },
+  &quot;solo&quot;: {
+    &quot;credential_id&quot;: &quot;KTIwIou9JrM7mV6TEBrIOQ&quot;,
+    &quot;profile&quot;: &quot;solo&quot;,
+    &quot;substitutes&quot;: [
+      &quot;sampling&quot;
+    ]
+  },
+  &quot;verifier_version&quot;: &quot;riftseal-verify/0.1.0&quot;
+}</code></div>
 <h2>6. Try to break it</h2>
 <p>Flip one byte of bundle.cbor and run the verifier again. We did, on 14 December 2026, at five positions found with the bundle's own decoder:</p>
 <div class="table-wrap"><table class="kv-table"><tbody><tr><th scope="row">the first byte (the map header)</th><td>exit 2, no verdict: not deterministic CBOR</td></tr><tr><th scope="row">a byte of the receipt's signature</th><td>exit 1, SIGNATURE_OR_PERMIT_INVALID</td></tr><tr><th scope="row">the last byte of the receipt payload (a writer count, 0 to 1)</th><td>exit 2, MALFORMED: a claim the receipt makes is no longer backed</td></tr><tr><th scope="row">the last byte of the file (the key-status snapshot)</th><td>exit 1, UNKNOWN_KEY_STATUS</td></tr><tr><th scope="row">a byte of the pin.json inside the bundle</th><td><span class="verdict">exit 0</span>, <span class="verdict">SIGNATURE_VALID</span></td></tr></tbody></table></div>
 <p>The last row is deliberate, and it is the point of step 3: under your --pin the bundle's own copy of the pin decides nothing, so changing it changes no verdict; only the stderr line changes, to "other trust-root keys". A bundle cannot vouch for itself, and the verifier does not let it.</p>
 <p>Then run the verifier against the oldest receipt on the same branch, 16a8122a3b843e6556f78bd2769f580b, with this pin: the exit code is 1 and the verdict is UNKNOWN_KEY_STATUS, because that receipt was written by an earlier deployment with different keys. The pin decides what counts as a trusted key, and a receipt signed by keys the pin does not name is not accepted, however well formed it is.</p>
 <h2>7. What you have just done</h2>
-<p>You verified, on your own machine, that a specific change to a public repository (pull request #62 of coderifts/demo) was approved by a named credential as rendered, that the required check consumed that approval, and that the operator's software observed GitHub merge it; and you did it without asking the vendor or the operator anything. Everything you needed was published in advance and signed. That is what a receipt is for.</p><p class="next-step">Next: <a href="auditors.html">Who it is for</a>.</p></article></div></main><footer class="site-footer"><div class="container footer-inner"><ul class="footer-links"><li><a href="keys.html">Keys</a></li><li><a href="security.html">Security</a></li><li><a href="https://github.com/coderifts/riftseal">Documentation on GitHub</a></li><li><a href="https://www.npmjs.com/package/riftseal">npm: riftseal</a></li><li><a href="https://coderifts.com/">CodeRifts</a></li></ul><span class="by"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 9v14M21 9v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 12.5 18.5 19.5" stroke="#EC3A13" stroke-width="2.6" stroke-linecap="round"/></svg><span>RiftSeal by CodeRifts. Apache-2.0.</span></span></div></footer><script>
+<p>You verified, on your own machine, that a specific change to a public repository (pull request #62 of coderifts/demo) was approved by a named credential as rendered, that the required check consumed that approval, and that the operator's software observed GitHub merge it; and you did it without asking the vendor or the operator anything. Everything you needed was published in advance and signed. That is what a receipt is for.</p><p class="next-step">Next: <a href="auditors.html">Who it is for</a>.</p></article></div></main><footer class="site-footer"><div class="container footer-inner"><ul class="footer-links"><li><a href="auditors.html">For auditors</a></li><li><a href="teams.html">For engineering teams</a></li><li><a href="platform.html">For platform teams</a></li><li><a href="keys.html">Keys</a></li><li><a href="security.html">Security</a></li><li><a href="https://github.com/coderifts/riftseal">Documentation on GitHub</a></li><li><a href="https://www.npmjs.com/package/riftseal">npm: riftseal</a></li><li><a href="https://coderifts.com/">CodeRifts</a></li></ul><a class="by" href="https://coderifts.com/"><img class="mark" src="mark-coderifts.svg" alt="CodeRifts" width="20" height="20"><span>RiftSeal by CodeRifts. Apache-2.0.</span></a></div></footer><script>
 (function () {
   var rows = document.querySelectorAll('.receipt-row');
   var fieldEl = document.getElementById('explainer-field');

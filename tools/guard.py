@@ -18,9 +18,9 @@ for f in pages:
             ctx = s[max(0, h-40):h+40]
             if any(a in ctx for a in ALLOWED_PHRASES): continue
             bad(f"{f}: banned word {w!r} near {ctx!r}")
-    for href in re.findall(r'href="([^"#]+)"', s):
+    for href in re.findall(r'(?:href|src)="([^"#]+)"', s):
         if href.startswith(("http://", "https://", "mailto:")): continue
-        if not os.path.exists(os.path.join(ROOT, href)): bad(f"{f}: broken link {href}")
+        if not os.path.exists(os.path.join(ROOT, href.lstrip("/"))): bad(f"{f}: broken link {href}")
     if f in ("index.html", "check.html") and JTI not in s: bad(f"{f}: receipt id missing")
     if f in ("check.html", "keys.html") and PIN_SHA not in s: bad(f"{f}: pin sha missing")
     if "artifact" in f: bad(f"{f}: preview file committed")
