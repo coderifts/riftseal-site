@@ -8,3 +8,5 @@ LICENSE
 package.json
 package-lock.json
 
+.wrangler
+.gitignore
