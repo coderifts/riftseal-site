@@ -1,0 +1,832 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>How it works</title><meta name="description" content="The nine steps from an agent&#x27;s request to a verifiable receipt, all on your side."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><style>/* Colour and type tokens */
+:root {
+  --color-paper: #EDF1EE;
+  --color-surface: #F7FAF8;
+  --color-surface-alt: #E3E9E5;
+  --color-ink: #171D19;
+  --color-ink-muted: #4C5750;
+  --color-rule: #BFC9C2;
+  --color-rule-strong: #171D19;
+  --color-carmine: #8E1B32;
+  --color-carmine-hover: #701427;
+  --color-on-carmine: #FFFFFF;
+  --color-verdict-green: #185735;
+  --color-parent-mark: #EC3A13;
+  --color-seal: #8E1B32;
+
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-paper: #121714;
+    --color-surface: #19201C;
+    --color-surface-alt: #212A24;
+    --color-ink: #E8EDE9;
+    --color-ink-muted: #A7B5AC;
+    --color-rule: #344038;
+    --color-rule-strong: #E8EDE9;
+    --color-carmine: #B82946;
+    --color-carmine-hover: #9E213A;
+    --color-on-carmine: #FFFFFF;
+    --color-verdict-green: #52C484;
+    --color-parent-mark: #EC3A13;
+    --color-seal: #E06C84;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+    --color-paper: #121714;
+    --color-surface: #19201C;
+    --color-surface-alt: #212A24;
+    --color-ink: #E8EDE9;
+    --color-ink-muted: #A7B5AC;
+    --color-rule: #344038;
+    --color-rule-strong: #E8EDE9;
+    --color-carmine: #B82946;
+    --color-carmine-hover: #9E213A;
+    --color-on-carmine: #FFFFFF;
+    --color-verdict-green: #52C484;
+    --color-parent-mark: #EC3A13;
+    --color-seal: #E06C84;
+    color-scheme: dark;
+  }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-paper);
+}
+
+a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(28px, env(safe-area-inset-left, 0px));
+  padding-right: max(28px, env(safe-area-inset-right, 0px));
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+/* Header & Navigation */
+.top-nav {
+  border-bottom: 1px solid var(--color-rule);
+  padding: 18px 0;
+}
+
+.top-nav-inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--color-ink);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-ink);
+}
+
+.nav-links a[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 10px 18px;
+  border: 1px solid var(--color-rule-strong);
+  text-decoration: none;
+  background: transparent;
+  color: var(--color-ink);
+  border-radius: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.btn:hover {
+  background-color: var(--color-surface-alt);
+}
+
+.btn.primary {
+  background-color: var(--color-carmine);
+  border-color: var(--color-carmine);
+  color: var(--color-on-carmine);
+}
+
+.btn.primary:hover {
+  background-color: var(--color-carmine-hover);
+  border-color: var(--color-carmine-hover);
+  color: var(--color-on-carmine);
+}
+
+/* Home Hero */
+.hero {
+  padding: 64px 0 56px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.hero-copy {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.hero-copy h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 3.6vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+}
+
+.hero-copy .lead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+  margin: 0 0 18px;
+  max-width: 58ch;
+}
+
+.hero-facts {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.hero-facts li {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+  max-width: 58ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-receipt-col {
+  grid-column: 8 / span 5;
+}
+
+/* Receipt document + Round seal + Fixed-height explainer panel */
+.receipt-doc {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  padding: 24px 24px 18px;
+  overflow-x: auto;
+}
+
+.receipt-doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-rule-strong);
+}
+
+.receipt-doc-title {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.receipt-doc-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-ink-muted);
+  display: block;
+}
+
+.receipt-seal {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-seal);
+  color: var(--color-seal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  line-height: 1.15;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+
+.receipt-seal-top {
+  font-size: 0.625rem;
+}
+
+.receipt-seal-bottom {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.receipt-rows {
+  min-width: 300px;
+}
+
+.receipt-row {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 12px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-surface-alt);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  cursor: default;
+  transition: background-color 120ms ease;
+}
+
+.receipt-row:last-child {
+  border-bottom: none;
+}
+
+.receipt-row:hover,
+.receipt-row:focus,
+.receipt-row.is-active {
+  background-color: var(--color-surface-alt);
+}
+
+.receipt-k {
+  color: var(--color-ink-muted);
+}
+
+.receipt-v {
+  color: var(--color-ink);
+  word-break: break-word;
+}
+
+.receipt-v.verdict,
+.verdict {
+  color: var(--color-verdict-green);
+  font-weight: 600;
+}
+
+.receipt-explainer {
+  margin-top: 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  padding: 14px 18px;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.receipt-explainer-field {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 4px;
+}
+
+.receipt-explainer-text {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+  margin: 0;
+}
+
+/* Smaller receipt variant on check.html */
+.receipt-compact-wrap {
+  max-width: 560px;
+  margin: 28px 0 36px;
+}
+
+.receipt-compact-wrap .receipt-doc {
+  padding: 18px 20px 14px;
+}
+
+.receipt-compact-wrap .receipt-row {
+  grid-template-columns: 138px 1fr;
+  padding: 6px 6px;
+  font-size: 0.78rem;
+}
+
+.receipt-compact-wrap .receipt-seal {
+  width: 54px;
+  height: 54px;
+}
+
+/* Home Sections */
+.section {
+  padding: 52px 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.section-heading {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  margin: 0 0 28px;
+}
+
+/* Three steps timeline */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-top: 1px solid var(--color-rule-strong);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding-top: 22px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 12px;
+  background-color: var(--color-rule-strong);
+}
+
+.timeline-item h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.timeline-item p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--color-ink-muted);
+}
+
+/* Audience */
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.audience-entry h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.audience-entry h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 4px;
+}
+
+.audience-entry h3 a:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+.audience-entry p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--color-ink-muted);
+}
+
+/* Bottom two-column section on home */
+.proof-limits-col {
+  grid-column: 1 / span 5;
+}
+
+.proof-limits-col p {
+  margin: 0 0 14px;
+  font-size: 0.96875rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.proof-limits-col p:last-child {
+  margin-bottom: 0;
+}
+
+.command-col {
+  grid-column: 7 / span 6;
+}
+
+.command-block {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  padding: 18px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+
+.command-block code {
+  font-family: var(--font-mono);
+  white-space: pre;
+  display: block;
+}
+
+.command-output {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+
+.command-meta {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+  margin: 0 0 6px;
+}
+
+/* Long-form inner pages */
+.prose-page {
+  padding: 56px 0 64px;
+}
+
+.prose-col {
+  grid-column: 1 / span 8;
+  max-width: 68ch;
+  font-size: 1.0625rem; /* ~17px */
+  line-height: 1.65;
+}
+
+.prose-col h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.4vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+}
+
+.prose-col h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  margin: 44px 0 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.prose-col h3 {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 28px 0 10px;
+}
+
+.prose-col p {
+  margin: 0 0 16px;
+  color: var(--color-ink);
+}
+
+.prose-col .lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+  margin: 0 0 28px;
+}
+
+.prose-col .note {
+  margin: 22px 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--color-rule-strong);
+  color: var(--color-ink-muted);
+}
+
+.prose-col ul {
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+
+.prose-col li {
+  margin-bottom: 8px;
+}
+
+.prose-col code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--color-surface);
+  padding: 1px 5px;
+  border: 1px solid var(--color-rule);
+}
+
+.prose-col .command-block code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.84rem;
+}
+
+.mono-lines {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  padding: 18px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  margin: 0 0 24px;
+  overflow-x: auto;
+}
+
+.mono-lines div {
+  white-space: pre;
+}
+
+/* Key/value & byte-position tables */
+.table-wrap {
+  width: 100%;
+  max-width: 68ch;
+  overflow-x: auto;
+  margin: 18px 0 26px;
+}
+
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.kv-table th,
+.kv-table td {
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.kv-table th {
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  width: 38%;
+}
+
+.kv-table td {
+  color: var(--color-ink);
+}
+
+.kv-table .verdict {
+  color: var(--color-verdict-green);
+  font-weight: 600;
+}
+
+/* Next link at bottom of inner pages */
+.next-step {
+  margin-top: 52px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-rule-strong);
+  font-size: 0.96875rem;
+  color: var(--color-ink-muted);
+}
+
+.next-step a {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--color-rule);
+  padding: 36px 0 48px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links a {
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.parent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+
+.parent-link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.parent-mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: var(--color-parent-mark);
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .grid-12 {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+
+  .hero-copy,
+  .hero-receipt-col,
+  .proof-limits-col,
+  .command-col,
+  .prose-col {
+    grid-column: 1 / -1;
+  }
+
+  .timeline,
+  .audience-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+  }
+
+  .receipt-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .receipt-explainer {
+    min-height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.mark { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.by { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink-muted); }
+.receipt-doc { min-width: 0; }
+.hero-receipt-col, .hero-copy, .command-col, .proof-limits-col, .prose-col { min-width: 0; }
+
+</style></head><body><header class="top-nav"><div class="container top-nav-inner"><a class="brand" href="index.html">RiftSeal</a><nav aria-label="Primary"><ul class="nav-links"><li><a href="problem.html">The problem</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="what-it-proves.html">What it proves</a></li><li><a href="check.html">Check a receipt</a></li><li><a href="auditors.html">Who it is for</a></li><li><a href="get-it.html">Get it</a></li></ul></nav></div></header><main class="prose-page"><div class="container grid-12"><article class="prose-col"><h1>How it works</h1>
+<p class="lead">Everything described here runs on your side. The vendor hosts nothing in the path: no approval server, no key service, no log. What you install is software, and what you publish is receipts.</p>
+<h3>1. One place to approve</h3>
+<p>You set up an issuer: a small service on a machine you control. It holds the mandate, a document signed by the owner's key that names who may approve, with which credentials, for which repositories and which workloads. The mandate is the rulebook; nothing in the system can widen it except a new mandate signed by the same owner key.</p>
+<h3>2. The agent asks, it does not act</h3>
+<p>A coding agent working under this setup has no GitHub credential of its own. When it wants to open a pull request, it asks the issuer. The issuer hands it a short-lived installation token, narrowed to the one repository and to a workload the mandate allows, and the agent uses that to push the branch and open the pull request. The token expires on its own, and the agent revokes it on a failure too.</p>
+<h3>3. The change is rendered for a person</h3>
+<p>The issuer reads the pull request as GitHub holds it and produces a rendering: a human-readable description of exactly what will change, built by a translator whose version and digest are recorded. This is the text the approver sees. It is not the agent's summary of its own work.</p>
+<h3>4. A person approves the exact content</h3>
+<p>The approver signs the rendering with a credential named in the mandate. In the solo profile that credential is a hardware security key with its own PIN; in a team profile it can be a key held by another person on another machine. The approval is bound to a digest of the content, so it applies to this pull request at this commit and to nothing else.</p>
+<h3>5. A one-time approval is issued</h3>
+<p>From a valid approval the issuer produces a one-time, signed approval (a Permit). It names the content digest, the approving credential, the time window, and the rules that applied. It can be consumed once. A different commit, a rebased branch, or a second attempt needs a new one.</p>
+<h3>6. The door is the required check</h3>
+<p>On GitHub the only door is the required status check plus the merge queue. Your deployment runs that check. For each head in the queue it looks for a Permit that matches the exact tree being merged; if there is none, or the base has moved since the approval, the check fails and GitHub does not merge. Zero bypass actors and a merge queue of one are part of the setup, and the rulesets that enforce this are written and measured by the installer.</p>
+<h3>7. The effect is observed and a receipt is written</h3>
+<p>When GitHub performs the merge, your deployment observes the outcome: the commit that landed, the time, the configuration that was in force. It writes a receipt that binds the Permit, the observation, the mandate and policy digests, and the rendering digest together, signs it with the executor key, and chains it to the previous receipt. On the GitHub path the receipt's ceiling is decision: it proves what was approved and what was observed, not that GitHub could not have merged otherwise.</p>
+<h3>8. The evidence is published where you can reach it</h3>
+<p>Each receipt is published as a bundle on a second branch of the Permit repository, append-only, one file per receipt. The bundle holds everything a verifier needs: the receipt, the consumed Permit, the mandate and policy, the key register, the revocation and key-status snapshots, a countersignature, and the pin naming the published keys to trust.</p>
+<h3>9. Anyone can check it, offline</h3>
+<p>A verifier takes a bundle and a pin and returns a verdict with reasons. It needs no network access and asks nothing of the vendor or of the operator; the operator's published keys are enough. Two independent implementations exist, in JavaScript and in Python, and both are held to the same conformance vectors.</p>
+<h2>What this does not change</h2>
+<p>Your code review stays your code review. Your tests stay your tests. The system adds one thing: the required check passes only once a person has approved that exact content, and afterwards there is evidence of it that does not depend on trusting the agent, the platform's log, or us.</p><p class="next-step">Next: <a href="what-it-proves.html">What a receipt proves, and what it does not</a>.</p></article></div></main><footer class="site-footer"><div class="container footer-inner"><ul class="footer-links"><li><a href="keys.html">Keys</a></li><li><a href="security.html">Security</a></li><li><a href="https://github.com/coderifts/riftseal">Documentation on GitHub</a></li><li><a href="https://www.npmjs.com/package/riftseal">npm: riftseal</a></li><li><a href="https://coderifts.com/">CodeRifts</a></li></ul><span class="by"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 9v14M21 9v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 12.5 18.5 19.5" stroke="#EC3A13" stroke-width="2.6" stroke-linecap="round"/></svg><span>RiftSeal by CodeRifts. Apache-2.0.</span></span></div></footer><script>
+(function () {
+  var rows = document.querySelectorAll('.receipt-row');
+  var fieldEl = document.getElementById('explainer-field');
+  var textEl = document.getElementById('explainer-text');
+  var receiptDoc = document.querySelector('.receipt-doc');
+  if (!fieldEl || !textEl) return;
+  var defaultField = fieldEl.textContent, defaultText = textEl.textContent;
+  function showNote(row) { fieldEl.textContent = row.getAttribute('data-field'); textEl.textContent = row.getAttribute('data-note'); }
+  function resetNote() {
+    var a = document.activeElement;
+    if (receiptDoc && receiptDoc.contains(a) && a.classList.contains('receipt-row')) { showNote(a); return; }
+    fieldEl.textContent = defaultField; textEl.textContent = defaultText;
+  }
+  rows.forEach(function (row) {
+    row.addEventListener('mouseenter', function () { showNote(row); });
+    row.addEventListener('focus', function () { showNote(row); });
+    row.addEventListener('blur', resetNote);
+  });
+  if (receiptDoc) receiptDoc.addEventListener('mouseleave', resetNote);
+})();
+</script></body></html>
