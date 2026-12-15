@@ -54,7 +54,7 @@ def footer_html():
 def head_html(title, desc):
     return (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
-            f'<link rel="icon" href="favicon.svg" type="image/svg+xml">'
+            f'<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">'
             f'{FONTS}<style>{CSS}</style>')
 
 def chrome(current, body, title, desc):
