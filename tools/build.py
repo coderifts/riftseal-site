@@ -10,8 +10,7 @@ os.makedirs(OUT, exist_ok=True)
 CSS = open(os.path.join(HERE, "styles-ext.css"), encoding="utf-8").read()
 
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">')
+FONTS = ''
 
 EXPLAINER_JS = """<script>
 (function () {
@@ -42,23 +41,37 @@ def nav_html(current):
         cur = ' aria-current="page"' if href == current else ''
         items.append(f'<li><a href="{href}"{cur}>{html.escape(label)}</a></li>')
     brand_cur = ' aria-current="page"' if current == 'index.html' else ''
-    return (f'<header class="top-nav"><div class="container top-nav-inner"><span class="brand-group"><a class="brand" href="index.html"{brand_cur}><img class="brand-mark" src="favicon.svg" alt="" width="22" height="22">RiftSeal</a>'
+    return (f'<header class="top-nav"><div class="container top-nav-inner"><span class="brand-group"><a class="brand" href="index.html"{brand_cur}><img class="brand-mark" src="/favicon.svg" alt="" width="22" height="22">RiftSeal</a>'
             f'<a class="by-parent" href="https://coderifts.com/">by CodeRifts</a></span>'
             f'<nav aria-label="Primary"><ul class="nav-links">{"".join(items)}</ul></nav></div></header>')
 
 def footer_html():
     links = ''.join(f'<li><a href="{h}">{html.escape(l)}</a></li>' for l, h in FOOTER)
     return (f'<footer class="site-footer"><div class="container footer-inner"><ul class="footer-links">{links}</ul>'
-            f'<a class="by" href="https://coderifts.com/"><img class="mark" src="mark-coderifts.svg" alt="CodeRifts" width="20" height="20"><span>RiftSeal by CodeRifts. Apache-2.0.</span></a></div></footer>')
+            f'<a class="by" href="https://coderifts.com/"><span>RiftSeal by</span><img class="mark" src="/mark-coderifts.svg" alt="" width="20" height="20"><span>CodeRifts. Apache-2.0.</span></a></div></footer>')
 
-def head_html(title, desc):
+SITE = "https://riftseal.com"
+
+def page_url(current):
+    return SITE + "/" if current == "index.html" else SITE + "/" + current[:-5]
+
+def head_html(title, desc, current="index.html"):
+    full = title if current == "index.html" else f"{title} | RiftSeal"
+    url = page_url(current)
     return (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">'
-            f'<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">'
+            f'<title>{html.escape(full)}</title><meta name="description" content="{html.escape(desc)}">'
+            f'<link rel="canonical" href="{url}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="RiftSeal">'
+            f'<meta property="og:title" content="{html.escape(full)}"><meta property="og:description" content="{html.escape(desc)}">'
+            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og.png">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(full)}">'
+            f'<meta name="twitter:description" content="{html.escape(desc)}"><meta name="twitter:image" content="{SITE}/og.png">'
+            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
             f'{FONTS}<style>{CSS}</style>')
 
 def chrome(current, body, title, desc):
-    return (f'<!doctype html><html lang="en"><head>{head_html(title, desc)}</head><body>'
+    return (f'<!doctype html><html lang="en"><head>{head_html(title, desc, current)}</head><body>'
             f'{nav_html(current)}{body}{footer_html()}{EXPLAINER_JS}</body></html>')
 
 INLINE_CODE = re.compile(r'`([^`]+)`')
@@ -135,7 +148,7 @@ def home_html():
             f'<h1>{html.escape(h["h1"])}</h1><p class="lead">{inline(h["lead"])}</p><ul class="hero-facts">{facts}</ul>'
             f'<div class="hero-actions">{cta}</div></div>{receipt_html()}</div></section>'
             f'<section class="section"><div class="container"><h2 class="section-heading">{html.escape(h["steps_h"])}</h2><ol class="timeline">{steps}</ol></div></section>'
-            f'<section class="section"><div class="container"><h2 class="section-heading">{html.escape(h["who_h"])}</h2><div class="audience-grid">{who}</div></div></section>'
+            f'<section class="section" id="who"><div class="container"><h2 class="section-heading">{html.escape(h["who_h"])}</h2><div class="audience-grid">{who}</div></div></section>'
             f'<section class="section"><div class="container grid-12"><div class="proof-limits-col"><h2 class="section-heading">{html.escape(h["honest_h"])}</h2>{honest}</div>'
             f'<div class="command-col"><h2 class="section-heading">{html.escape(h["check_h"])}</h2>'
             f'<div class="command-block" role="region" aria-label="Verification commands"><code>{html.escape(h["check_cmd"])}</code></div>'
@@ -149,6 +162,20 @@ def page_html(p):
     nxt = f'<p class="next-step">{inline(p["next"])}</p>' if p.get('next') else ''
     return f'<main class="prose-page"><div class="container grid-12"><article class="prose-col">{body}{nxt}</article></div></main>'
 
+LINK_RE = re.compile(r'href="([a-z][a-z-]*)\.html(#[a-z-]+)?"')
+
+def extless(doc):
+    def rep(m):
+        name, frag = m.group(1), m.group(2) or ""
+        path = "/" if name == "index" else "/" + name
+        return f'href="{path}{frag}"'
+    return LINK_RE.sub(rep, doc)
+
+def sitemap_xml():
+    urls = [page_url("index.html")] + [page_url(p["file"]) for p in PAGES]
+    body = "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n"
+
 def main():
     pages = {}
     for p in PAGES:
@@ -159,8 +186,15 @@ def main():
     head = head_html(HOME['title'], HOME['desc']).replace('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', '')
     if os.environ.get('RS_ARTIFACT'): pages['artifact-index.html'] = ('<meta name="claude:viewport-fit-sides" content="cover"><meta name="claude:search" content="RiftSeal website preview: a signed receipt for each approved change from a coding agent, verifiable offline. Front page with a real receipt, three steps, who it is for, what it does not prove, and a one-command check; the other pages are linked from the menu.">' + head + body)
     for name, doc in pages.items():
+        if name != 'artifact-index.html' and not os.environ.get('RS_ARTIFACT'):
+            doc = extless(doc)
         with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
             f.write(doc)
+    if not os.environ.get('RS_ARTIFACT'):
+        with open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+            f.write(sitemap_xml())
+        with open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8') as f:
+            f.write("User-agent: *\nAllow: /\nSitemap: https://riftseal.com/sitemap.xml\n")
     print(f"wrote {len(pages)} pages to {OUT}")
 
 if __name__ == '__main__':

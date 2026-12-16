@@ -4,5 +4,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'sha256-IEEbNJtECqemdgkyj8jEEI16FPREOpI4SbeeEQFTrJw=' 'sha256-qufARJ4mHadgLvVLFVtVWuWs6E6IrX/1N+Satmi8bOA='; font-src 'self'; script-src 'sha256-T9dy81sFci3RsQeN2FKNricy4lh1Vz0hHqmKq8xQ6mM='; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/favicon.svg
+  Cache-Control: public, max-age=86400

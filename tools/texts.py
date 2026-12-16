@@ -5,7 +5,7 @@ NAV = [
     ("How it works", "how-it-works.html"),
     ("What it proves", "what-it-proves.html"),
     ("Check a receipt", "check.html"),
-    ("Who it is for", "auditors.html"),
+    ("Who it is for", "index.html#who"),
     ("Get it", "get-it.html"),
 ]
 
@@ -25,15 +25,15 @@ RECEIPT = {
     "sub": "coderifts/demo, merge of 2026-12-11",
     "rows": [
         ("identifier", "0c939fc9b7b24b11ce36f0516c3f0e35", "Names this one receipt; the file on the public branch carries the same name."),
-        ("approved by", "2 of 2 credentials, key_class B", "Two credentials named in the mandate signed the approval; key_class B is the credential class the mandate requires."),
-        ("rendered by", "git/3, digest f3e7a5d8…", "The approver signed a digest of this rendering, produced by the git translator version 3, not the agent's own summary."),
+        ("approved by", "2 of 2 credentials, key_class B", "The mandate requires 2 of 2 approver credentials and both signed this rendering; key_class B is a software authenticator in the MIP, which is what the demo deployment runs."),
+        ("rendered by", "git/3, display digest d36a42b3…", "The approver signed the digest of a plain-text rendering produced by the git translator version 3 (translator digest f3e7a5d8…), not the agent's own summary; the text is on the check page."),
         ("merged commit", "41a376cb…", "The commit the software observed on the target branch after the merge."),
         ("observed via", "merge_group_destroyed", "The platform event the software observed; the software observed the merge, it did not perform it."),
         ("receipt_seq", "1, previous 4747e6b0…", "This receipt's position in the chain and the digest of the previous one."),
-        ("ceiling", "decision_observe", "The strongest claim this receipt supports: the approval and the observed outcome, not that the platform could not have merged otherwise."),
+        ("proves_ceiling", "decision_observe", "The strongest claim this receipt supports, derived by the verifier from the receipt's enforcement field: the approval and the observed outcome, not that the platform could not have merged otherwise."),
         ("log_completeness", "unproven", "Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."),
         ("signers", "issuer, executor, countersigner: SIGNATURE_VALID", "Each of the three signing keys is checked on its own; a bad byte in one signature changes that signer's verdict and the receipt's."),
-        ("as of", "1796995245, source nts", "The instant the verifier evaluated key and mandate status at, read from an authenticated network time source, not from the clock of the machine."),
+        ("as of", "2026-12-11 13:20:45 UTC, source nts", "The instant the verifier evaluated key and mandate status at (unix 1796995245), read from an authenticated network time source, not from the clock of the machine."),
         ("inputs", "10 digests", "The ten elements the verifier read and hashed: permit, policy, mandate, mandate history, receipt, key register, writer baseline, countersignature, revocation snapshot, key-status snapshot."),
         ("verifier", "SIGNATURE_VALID, exit 0", "The verdict of the offline verifier run with the operator's published keys, and its exit code."),
     ],
@@ -290,6 +290,21 @@ log_completeness unproven. This receipt is evidence about itself. It does not pr
 
 as_of, source nts. The time the verifier used for key and mandate status came from a network time source recorded in the bundle, not from your clock and not from ours.
 
+## What the approver signed
+
+The approver did not sign the pull request or a commit; they signed the digest of this text, 432 bytes, produced by the git translator (git/3) from the change itself. On 16 December 2026 the text was rebuilt from the repository data of pull request #62 with the translator in the published source, and its digest, d36a42b336ea81455a5904f99f32415ac79e575dbc8779a3d1e760785675f7a8, is the one in both approvals of the Permit and in the receipt. The text is shown byte for byte, including its arrow and its warning line.
+
+    blast radius: 1 file, 1 hunk, 0 tables, 1 host; binding 1/1 request MUTATE, none, atomic_on_write
+      translator: git/3 (F1)
+      bidi and invisible characters: 0 in 0 lines, files: none
+      git: repository 1165584277, refs/heads/main
+      parent b68dd7118aa0d8c44b7ce0d2de40ec1283331a67 → tree sha256 e005739970d3f9b656846d2b8aa3cb5bd90d625bd3bea022deb054d586ea35c0
+      changed paths: 1
+      modified: riftseal-selftest.txt
+    ! TCB: irreversible
+
+The rendering names the repository, the parent commit and the hash of the whole tree after the change, and lists the changed paths; it does not show the diff lines. That is the translator's level (F1): the approval is bound to the exact tree, and a reviewer who wants the diff reads it in the pull request before approving.
+
 ## The verifier's full output
 
 Everything the verifier printed for this receipt on 14 December 2026, 1650 bytes on one line, shown here with line breaks only. The ten inputs are the elements it read and hashed; `solo` names the profile of the deployment and the substitute control it declares; the two `_evaluation` fields say that key status and mandate status were checked, not assumed.
@@ -380,7 +395,7 @@ Then run the verifier against the oldest receipt on the same branch, 16a8122a3b8
 
 ## 7. What you have just done
 
-You verified, on your own machine, that a specific change to a public repository (pull request #62 of coderifts/demo) was approved by a named credential as rendered, that the required check consumed that approval, and that the operator's software observed GitHub merge it; and you did it without asking the vendor or the operator anything. Everything you needed was published in advance and signed. That is what a receipt is for.
+You verified, on your own machine, that a specific change to a public repository (pull request #62 of coderifts/demo) was approved by a named credential as rendered, that the operator's software recorded that approval as consumed and then observed GitHub merge it; and you did it without asking the vendor or the operator anything. Everything you needed was published in advance and signed. That is what a receipt is for.
 """},
 {
 "file": "teams.html", "title": "For teams running coding agents", "desc": "What a team running coding agents on GitHub gets, and what it does not.",
@@ -452,7 +467,7 @@ We list these limits because you will test them anyway, and you should find them
 
 ## First step
 
-Install the verifier and [check the public receipt](check.html) of the demo deployment with the published pin; it takes under a minute and needs no account. Then read the install guide in the [repository](https://github.com/coderifts/riftseal). A solo deployment on a laptop, with a software authenticator, is a measured path; the installer's preflight reports twelve lines and refuses to continue on a failing one. Hardware security keys for the approver are the specified setup for the solo profile and are enrolled after the first run.
+Install the verifier and [check the public receipt](check.html) of the demo deployment with the published pin; the verifier runs in under a minute, reading its output field by field takes about ten, and none of it needs an account. Then read the install guide in the [repository](https://github.com/coderifts/riftseal). A solo deployment on a laptop, with a software authenticator, is a measured path; the installer's preflight reports twelve lines and refuses to continue on a failing one. Hardware security keys for the approver are the specified setup for the solo profile and are enrolled after the first run.
 """},
 {
 "file": "auditors.html", "title": "For auditors and compliance teams", "desc": "What a receipt bundle gives an auditor, where it fits in DORA, NIS2, SOX, ISAE 3402 and the AI Act, and where it stops.",
@@ -633,6 +648,8 @@ The issuer, the executor, the installer, both verifiers and the specification ar
     npm install -g riftseal
     git clone https://github.com/coderifts/riftseal
 
+The npm package is the verifier: it checks receipts. The gate itself is the rest of the repository and a deployment: a GitHub App with its private key on your machine, the rulesets and merge queue the installer writes and measures, the approver's credential, the owner key on external media, and the preflight that fails while any of that is missing. [How it works](how-it-works.html) walks through the parts; the install guide in the repository walks through the commands.
+
 ## Onboarding and support: per organization
 
 A solo deployment on a laptop is a measured path and needs no help. A team deployment usually does: the mandate and policy for your repositories, the approver setup, the merge queue and rulesets on the platform, the keys and their custody, and the first audit pack. We do that with you, per organization, at a fixed scope agreed in advance. Pricing on request; there is no per-approval and no per-receipt price, and there never will be, because a price per decision would be a reason to skip decisions.
@@ -647,7 +664,7 @@ The git rendering is included. The CodeRifts translator, which renders API contr
 
 ## Contact
 
-Write to security@coderifts.com for anything security related, and to the CodeRifts contact address on [coderifts.com](https://coderifts.com/) for onboarding and evidence assurance.
+Write to security@coderifts.com for anything security related, and to hello@coderifts.com for onboarding and evidence assurance. Both addresses are the ones published on [coderifts.com](https://coderifts.com/).
 """},
 {
 "file": "keys.html", "title": "Keys", "desc": "The public key material of the demo deployment: pin, SHA-256 and fingerprints.",

@@ -18,19 +18,37 @@ for f in pages:
             ctx = s[max(0, h-40):h+40]
             if any(a in ctx for a in ALLOWED_PHRASES): continue
             bad(f"{f}: banned word {w!r} near {ctx!r}")
-    for href in re.findall(r'(?:href|src)="([^"#]+)"', s):
-        if href.startswith(("http://", "https://", "mailto:")): continue
-        if not os.path.exists(os.path.join(ROOT, href.lstrip("/"))): bad(f"{f}: broken link {href}")
+    for href in re.findall(r'(?:href|src)="([^"]+)"', s):
+        href = href.split("#")[0]
+        if not href or href.startswith(("http://", "https://", "mailto:")): continue
+        rel = href.lstrip("/")
+        if rel == "": rel = "index.html"
+        if "." not in os.path.basename(rel): rel += ".html"
+        if not os.path.exists(os.path.join(ROOT, rel)): bad(f"{f}: broken link {href}")
     if f in ("index.html", "check.html") and JTI not in s: bad(f"{f}: receipt id missing")
     if f in ("check.html", "keys.html") and PIN_SHA not in s: bad(f"{f}: pin sha missing")
     if "artifact" in f: bad(f"{f}: preview file committed")
+
+import hashlib, base64
+def _h(x): return "sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()
+hdr = open(os.path.join(ROOT, "_headers"), encoding="utf-8").read()
+for f in pages:
+    d = open(os.path.join(ROOT, f), encoding="utf-8").read()
+    for tag in ("style", "script"):
+        for m in re.finditer(rf"<{tag}>(.*?)</{tag}>", d, re.S):
+            if f"'{_h(m.group(1))}'" not in hdr: bad(f"{f}: inline {tag} hash missing from _headers CSP")
 tmp = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(ROOT, "tools"), os.path.join(tmp, "tools"))
     subprocess.run([sys.executable, os.path.join(tmp, "tools", "build.py")], check=True, capture_output=True)
-    for f in pages:
-        if f == "404.html": continue
+    for f in [p for p in pages if p != "404.html"] + ["sitemap.xml", "robots.txt"]:
         if not filecmp.cmp(os.path.join(tmp, f), os.path.join(ROOT, f), shallow=False): bad(f"{f}: differs from generator output")
+    for url in set(re.findall(r'url\((/fonts/[^)]+)\)', open(os.path.join(ROOT, "tools", "styles-ext.css")).read())):
+        if not os.path.exists(os.path.join(ROOT, url.lstrip("/"))): bad(f"styles: missing font file {url}")
+    for must in ("og.png", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "mark-coderifts.svg"):
+        if not os.path.exists(os.path.join(ROOT, must)): bad(f"missing asset {must}")
+    for f in pages:
+        if "fonts.googleapis.com" in open(os.path.join(ROOT, f), encoding="utf-8").read(): bad(f"{f}: external font host")
 finally:
     shutil.rmtree(tmp)
 print("guards:", "FAIL" if fail else "PASS", f"({len(pages)} pages)")
