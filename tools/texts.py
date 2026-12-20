@@ -33,7 +33,7 @@ RECEIPT = {
         ("proves_ceiling", "decision_observe", "The strongest claim this receipt supports, derived by the verifier from the receipt's enforcement field: the approval and the observed outcome, not that the platform could not have merged otherwise."),
         ("log_completeness", "unproven", "Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."),
         ("signers", "issuer, executor, countersigner: SIGNATURE_VALID", "Each of the three signing keys is checked on its own; a bad byte in one signature changes that signer's verdict and the receipt's."),
-        ("as of", "2026-12-11 13:20:45 UTC, source nts", "The instant the verifier evaluated key and mandate status at (unix 1796995245). The receipt's clock_source field reads nts; on the GitHub path in this release the time is the deployment's own clock with a fixed error bound of 120 seconds, and no network time source is queried. This is a defect in this release and is on the fix list for the next one."),
+        ("as of", "2026-12-11 13:20:45 UTC, source nts", "The instant the verifier evaluated key and mandate status at (unix 1796995245). The receipt's clock_source field reads nts; on the GitHub path in this release the time is the deployment's own clock with a fixed error bound of 120 milliseconds, and no network time source is queried. This is a defect in this release and is on the fix list for the next one."),
         ("inputs", "10 digests", "The ten elements the verifier read and hashed: permit, policy, mandate, mandate history, receipt, key register, writer baseline, countersignature, revocation snapshot, key-status snapshot."),
         ("verifier", "SIGNATURE_VALID, exit 0", "The verdict of the offline verifier run with the operator's published keys, and its exit code."),
     ],
@@ -209,7 +209,7 @@ It does not prove that every change has a receipt. A single receipt is evidence 
 
 It does not name a person. The receipt names a credential, the key that signed the approval, and the mandate names which credentials were allowed. Who held the key is a fact about the operator's enrollment process, kept by the operator, not something the receipt can see.
 
-It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside the receipt is, on the GitHub path in this release, the deployment's own clock with a stated error bound of 120 seconds; the profile requires two independent network time sources, and that client is not wired on this path yet. The keys that signed it are the operator's. Independent evidence of when the receipt was written is, today, the platform's own check-run and merge timestamps; an anchored log and a verified timestamp chain are on the roadmap, and until they ship no claim is made about them.
+It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside the receipt is, on the GitHub path in this release, the deployment's own clock with a stated error bound of 120 milliseconds; the profile requires two independent network time sources, and that client is not wired on this path yet. The keys that signed it are the operator's. Independent evidence of when the receipt was written is, today, the platform's own check-run and merge timestamps; an anchored log and a verified timestamp chain are on the roadmap, and until they ship no claim is made about them.
 
 It does not prove the change was good. A receipt is evidence that a decision was taken as described. Whether the decision was right is what review, tests and auditors are for.
 
@@ -288,7 +288,7 @@ countersign valid. A second key, independent of the executor, countersigned the 
 
 log_completeness unproven. This receipt is evidence about itself. It does not prove that every merge in the repository has a receipt. That claim needs an anchored log, which this deployment does not publish yet; the verifier reports the gap rather than assuming it away.
 
-as_of, source nts. The time the verifier used for key and mandate status, recorded in the bundle. The source field reads nts, but on the GitHub path in this release the value comes from the deployment's own clock with a 120 second error bound; the receipt is honest about the instant and wrong about the source, and the next release corrects the field.
+as_of, source nts. The time the verifier used for key and mandate status, recorded in the bundle. The source field reads nts, but on the GitHub path in this release the value comes from the deployment's own clock with a 120 millisecond error bound, a constant written into the field, not a measurement; the receipt is honest about the instant and wrong about the source, and the next release corrects the field.
 
 ## What the approver signed
 
@@ -641,7 +641,7 @@ You keep your branch protection, your CI and your review rules; the gate is one 
 Three measured notes for this release:
 
 - The hosted GitHub path runs observe-only: it refuses a TPM store, its receipts carry enforcement observe and prove at most decision.
-- The time on the hosted path is the deployment's own clock with a fixed error bound of 120 seconds; no network time source is queried, although the receipt's clock_source field reads nts. The field is wrong on this path and is on the fix list for the next release.
+- The time on the hosted path is the deployment's own clock with a fixed error bound of 120 milliseconds; no network time source is queried, although the receipt's clock_source field reads nts. The field is wrong on this path and is on the fix list for the next release.
 - Outbound connections in the code: the GitHub REST API and a probe of the deployment's own public webhook URL. The code contains no network time client and no network timestamp client; the tunnel is run by the operator, not by this code.
 
 ## Known limits
