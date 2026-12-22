@@ -33,7 +33,7 @@ RECEIPT = {
         ("proves_ceiling", "decision_observe", "The strongest claim this receipt supports, derived by the verifier from the receipt's enforcement field: the approval and the observed outcome, not that the platform could not have merged otherwise."),
         ("log_completeness", "unproven", "Whether every change has a receipt is a separate claim; it is reported as unproven until an anchored log exists."),
         ("signers", "issuer, executor, countersigner: SIGNATURE_VALID", "Each of the three signing keys is checked on its own; a bad byte in one signature changes that signer's verdict and the receipt's."),
-        ("as of", "2026-12-11 13:20:45 UTC, source nts", "The instant the verifier evaluated key and mandate status at (unix 1796995245). The receipt's clock_source field reads nts; on the GitHub path in this release the time is the deployment's own clock with a fixed error bound of 120 milliseconds, and no network time source is queried. This is a defect in this release and is on the fix list for the next one."),
+        ("as of", "2026-12-11 13:20:45 UTC, source nts", "The instant the verifier evaluated key and mandate status at (unix 1796995245). The clock_source field reads nts. This receipt was written by release 0.1.0, where the GitHub path took the time from the deployment's own clock and wrote a fixed time_error_bound of 120 milliseconds. Since release 0.1.1 the path reads two NTS-authenticated network time sources (RFC 8915), and the bound is computed from the samples."),
         ("inputs", "10 digests", "The ten elements the verifier read and hashed: permit, policy, mandate, mandate history, receipt, key register, writer baseline, countersignature, revocation snapshot, key-status snapshot."),
         ("verifier", "SIGNATURE_VALID, exit 0", "The verdict of the offline verifier run with the operator's published keys, and its exit code."),
     ],
@@ -209,7 +209,7 @@ It does not prove that every change has a receipt. A single receipt is evidence 
 
 It does not name a person. The receipt names a credential, the key that signed the approval, and the mandate names which credentials were allowed. Who held the key is a fact about the operator's enrollment process, kept by the operator, not something the receipt can see.
 
-It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside the receipt is, on the GitHub path in this release, the deployment's own clock with a stated error bound of 120 milliseconds; the profile requires two independent network time sources, and that client is not wired on this path yet. The keys that signed it are the operator's. Independent evidence of when the receipt was written is, today, the platform's own check-run and merge timestamps; an anchored log and a verified timestamp chain are on the roadmap, and until they ship no claim is made about them.
+It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside a receipt written by release 0.1.0 on the GitHub path is the deployment's own clock with a fixed error bound of 120 milliseconds. Since release 0.1.1 the path reads two independent NTS-authenticated network time sources, as the profile requires, and writes no receipt when it cannot read them. The keys that signed it are the operator's. Independent evidence of when the receipt was written is, today, the platform's own check-run and merge timestamps; an anchored log and a verified timestamp chain are on the roadmap, and until they ship no claim is made about them.
 
 It does not prove the change was good. A receipt is evidence that a decision was taken as described. Whether the decision was right is what review, tests and auditors are for.
 
@@ -288,7 +288,7 @@ countersign valid. A second key, independent of the executor, countersigned the 
 
 log_completeness unproven. This receipt is evidence about itself. It does not prove that every merge in the repository has a receipt. That claim needs an anchored log, which this deployment does not publish yet; the verifier reports the gap rather than assuming it away.
 
-as_of, source nts. The time the verifier used for key and mandate status, recorded in the bundle. The source field reads nts, but on the GitHub path in this release the value comes from the deployment's own clock with a 120 millisecond error bound, a constant written into the field, not a measurement; the receipt is honest about the instant and wrong about the source, and the next release corrects the field.
+as_of, source nts. The time the verifier used for key and mandate status, recorded in the bundle. The source field reads nts. In a receipt written by release 0.1.0 on the GitHub path the value came from the deployment's own clock with a 120 millisecond error bound, a constant written into the field, not a measurement: the receipt records the host's instant and is wrong about the source. Since release 0.1.1 the field is true: the time is a reading of two NTS-authenticated sources, with the bound computed from the samples.
 
 ## What the approver signed
 
@@ -520,7 +520,7 @@ Its own creation time. See above; until an anchored log and a verified timestamp
 
 Test results, risk assessments, rollback plans. Those live in the auditee's CI, review and runbooks. The receipt points at the change they belong to; it does not contain them.
 
-Emergency changes. A break-glass approval merges without a receipt in this release; the gap is documented in the profile and is on the roadmap.
+Emergency changes. A break-glass approval merges without a receipt; the gap is documented in the profile and is on the roadmap.
 
 Any statement of conformity. The receipt is evidence. Whether a control is effective is your conclusion.
 
@@ -540,7 +540,7 @@ SOX 404, PCAOB AS 2201 paragraph .B29, general controls over program changes: an
 
 ISAE 3402, A29 and A31: A29 allows automation "that provides for the consistent operation of the controls" to stand in for repeated evidence of operation, and A31 names controls that leave no evidence to test later. The gate is that automation, and the receipt is the evidence those controls otherwise would not leave.
 
-eIDAS and time: the receipt carries an instant with a stated error bound; on the GitHub path in this release that instant is the deployment's own clock, not a network time source. An RFC 3161 timestamp can be attached, and today the verifier checks it against a key the operator pinned; certificate chain verification and qualified timestamps are on the roadmap, so no claim is made about them.
+eIDAS and time: the receipt carries an instant with a stated error bound. In receipts written by release 0.1.0 on the GitHub path that instant is the deployment's own clock, not a network time source; since release 0.1.1 it is a reading of two NTS-authenticated network time sources, with the bound computed from the samples. An RFC 3161 timestamp can be attached, and today the verifier checks it against a key the operator pinned; certificate chain verification and qualified timestamps are on the roadmap, so no claim is made about them.
 
 AI Act, Regulation 2024/1689, Articles 12 and 14, applicable to Annex III high-risk systems from 2 December 2027: establish first whether a high-risk AI system is in scope at all; a coding agent changing software usually is not. Where it is, the human approval over a rendering is a built-in oversight measure and is logged automatically; the receipt is the log of the gate's own decisions, not of the whole AI system, and it identifies the approver by credential, not by name.
 
@@ -629,7 +629,7 @@ You keep your branch protection, your CI and your review rules; the gate is one 
 
 ## Threat model, measured
 
-> Five cases, read from the code at commit 37ff545 of the riftseal repository. Each row says what the software stops, what the receipt or the bundle shows afterwards, and what the profile places outside its scope. GitHub's own enforcement of rulesets, merge queues and token permissions is GitHub's part and is not measured here.
+> Five cases, read from the code at commit 37ff545 (release 0.1.0) and checked again at commit c775ef9 (release 0.1.2) of the riftseal repository. Each row says what the software stops, what the receipt or the bundle shows afterwards, and what the profile places outside its scope. GitHub's own enforcement of rulesets, merge queues and token permissions is GitHub's part and is not measured here.
 
 | Threat | Stopped by RiftSeal | Visible afterwards | Outside the scope
 | Stolen agent token (the PR App installation token, narrowed to one repository) | It can push, open a pull request and enqueue it. It cannot post the required riftseal check, which is bound to the check App, and the check passes only if the merge result tree hashes to the tree_sha256 the approvers' Permit binds; each Permit is consumed once. | The receipt names the enrolled workload, not the token. Token issuance is a runtime log line. | Pushes and pull requests that never reach the protected branch leave no receipt.
@@ -638,15 +638,15 @@ You keep your branch protection, your CI and your review rules; the gate is one 
 | GitHub admin or bypass actor | Provisioning writes rulesets with an empty bypass list, a merge queue of one, a required check bound to the check App, and force-push and deletion rules; the preflight fails on any writer outside the executor, bypass actors included; a consumption needs zero such writers. A direct merge past GitHub's ruleset is not stopped. | A commit on the protected branch without a receipt is found by reconciliation and blocks new Permits for that target. Receipts carry writers_outside_executor_at_consumption, the inventory state at issuance and at consumption, writer_baseline_digest and observed_via. | The receipt does not prove which tree GitHub merged: the merge is GitHub's and outcome is the executor's observation.
 | The platform itself | No. Commits, trees, blob bytes, compares and the merge come from GitHub's API; webhook signatures only show that the sender holds the shared secret. | RiftSeal computes tree_sha256 itself from the bytes GitHub serves and compares it with the approved binding. The offline verifier does not link observed_tip_oid to the Permit's package_digest. | A platform that serves one tree to the check and merges another is outside the profile.
 
-Three measured notes for this release:
+Three measured notes:
 
 - The hosted GitHub path runs observe-only: it refuses a TPM store, its receipts carry enforcement observe and prove at most decision.
-- The time on the hosted path is the deployment's own clock with a fixed error bound of 120 milliseconds; no network time source is queried, although the receipt's clock_source field reads nts. The field is wrong on this path and is on the fix list for the next release.
-- Outbound connections in the code: the GitHub REST API and a probe of the deployment's own public webhook URL. The code contains no network time client and no network timestamp client; the tunnel is run by the operator, not by this code.
+- Since release 0.1.1 the time on the hosted path is a reading of two NTS-authenticated network time sources (RFC 8915); when the reading is not available, nothing is consumed and no receipt is written. Receipts written by release 0.1.0 carry the deployment's own clock with a fixed bound of 120 milliseconds, although their clock_source field reads nts.
+- Outbound connections on the hosted GitHub path, read from the code at commit c775ef9 (release 0.1.2): the GitHub REST API, a probe of the deployment's own public webhook URL, a TLS handshake with the deployment's own issuer endpoint during preflight, and the two network time sources named in the signed policy (NTS key exchange over TLS on port 4460, NTP over UDP on port 123). The code on this path contains no network timestamp client; the tunnel is run by the operator, not by this code. Other paths of the same package (the approver and executor clients, the broker, the database and the TPM transports) open their own connections and are not part of the hosted GitHub path.
 
 ## Known limits
 
-On the GitHub path the software observes the merge; GitHub performs it. The receipt's ceiling is decision, and the receipt states it. A break-glass approval merges without a receipt in this release. Log completeness is unproven until anchored logs ship. The hosted platform is not a trusted server in the profile's sense, so a receipt from this path never claims the transition itself; that claim is reserved for paths where you run the server, such as a git hook, which has no shipped command yet. Alerts raised by the issuer, including a commit found without a receipt, are held in memory in this release and are not yet written anywhere the operator reads.
+On the GitHub path the software observes the merge; GitHub performs it. The receipt's ceiling is decision, and the receipt states it. A break-glass approval merges without a receipt. Log completeness is unproven until anchored logs ship. The hosted platform is not a trusted server in the profile's sense, so a receipt from this path never claims the transition itself; that claim is reserved for paths where you run the server, such as a git hook, which has no shipped command yet. Alerts raised by the issuer, including a commit found without a receipt, are written since release 0.1.1 to an append-only alerts.jsonl in the store directory; there is no reader command yet, the operator reads the file.
 
 ## First step
 
