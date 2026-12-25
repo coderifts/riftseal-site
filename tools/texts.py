@@ -78,7 +78,7 @@ HOME = {
     "check_out": [
         "<span class=\"verdict\">exit 0</span> &nbsp; receipt_verdict <span class=\"verdict\">SIGNATURE_VALID</span> &nbsp; proves decision &nbsp; ceiling decision_observe",
         "Latest public receipt: 0c939fc9, pull request #62 of coderifts/demo, merged 11 December 2026.",
-        "Needs Node.js 20 or later. No account, no network call to us. <a href=\"check.html\">Read the output field by field.</a>",
+        "Needs Node.js 22 or later since release 0.2.1. No account, no network call to us. <a href=\"check.html\">Read the output field by field.</a>",
     ],
 }
 
@@ -195,6 +195,8 @@ request. The receipt proves that a specific change was asked for, in the exact f
 
 decision. The receipt proves, in addition, that a named key approved that exact content, after a rendering of it was shown. A rendering is the human-readable form of the change that the approver actually saw. The receipt carries the digest of that rendering, so later nobody can claim a different text was on the screen.
 
+Since release 0.2.0 a Permit records how it was decided, in its decision field: human or auto. The verifier of release 0.2.0 lets the receipt of an automatic Permit prove at most decision, under the ceiling decision_auto, because the request the Permit was issued for is not in the bundle. On the hosted GitHub path of release 0.2.0 the mandate the provisioning signs allows no automatic Permit, so the Permits of that path are human.
+
 transition. The receipt proves, in addition, that the change really took effect on the target, in the approved form. This ceiling is only reachable where the target itself is under the operator's control, for example a git server the operator runs. On a hosted platform such as GitHub, the software is not the server; it observes the outcome and records what it observed, and the ceiling stays at decision.
 
 ## What a receipt proves on the GitHub path today
@@ -207,9 +209,11 @@ It does not prove that the merge could not have happened without the approval. G
 
 It does not prove that every change has a receipt. A single receipt is evidence about itself. Whether the record is complete is a separate question, and the verifier says so in a separate field: log completeness is reported as unproven unless an anchored log is present.
 
+Since release 0.2.0 a pin can carry an optional receipt_chain_head element: the receipt_seq and the digest of one receipt of the chain. The verifier of release 0.2.0 then places each receipt against it and reports the relation at_head, below_head or beyond_head with the membership proven or unproven; a receipt with the head's receipt_seq and a different digest is E_RECEIPT_CHAIN_HEAD, and the bundle is invalid. Log completeness stays a separate field. A verifier from before release 0.2.0 does not read the element, and its output does not show it.
+
 It does not name a person. The receipt names a credential, the key that signed the approval, and the mandate names which credentials were allowed. Who held the key is a fact about the operator's enrollment process, kept by the operator, not something the receipt can see.
 
-It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside a receipt written by release 0.1.0 on the GitHub path is the deployment's own clock with a fixed error bound of 120 milliseconds. Since release 0.1.1 the path reads two independent NTS-authenticated network time sources, as the profile requires, and writes no receipt when it cannot read them. The keys that signed it are the operator's. Independent evidence of when the receipt was written is, today, the platform's own check-run and merge timestamps; an anchored log and a verified timestamp chain are on the roadmap, and until they ship no claim is made about them.
+It does not prove its own creation time. The receipt is written after the merge it records; the approval is the earlier act, and the required check is what ties the two in order. The time inside a receipt written by release 0.1.0 on the GitHub path is the deployment's own clock with a fixed error bound of 120 milliseconds. Since release 0.1.1 the path reads two independent NTS-authenticated network time sources, as the profile requires, and writes no receipt when it cannot read them. The keys that signed it are the operator's. Since release 0.2.0 a deployment that names a timestamp authority gets an RFC 3161 timestamp over each receipt's signature before the receipt is written; without one, as in release 0.1.2, the independent evidence of when the receipt was written is the platform's own check-run and merge timestamps. An anchored log and the verification of the timestamp authority's certificate chain are not in release 0.2.1, and no claim is made about them.
 
 It does not prove the change was good. A receipt is evidence that a decision was taken as described. Whether the decision was right is what review, tests and auditors are for.
 
@@ -233,13 +237,15 @@ The next page shows how to run that check yourself, on a receipt from a live dep
 
 > This page walks through a real receipt from a live deployment: the one that recorded a merge into coderifts/demo on 11 December 2026. You will download the receipt bundle, download the operator's published keys, and run the verifier. Nothing in the process talks to us, and nothing needs an account.
 
-You need Node.js 20 or later.
+You need Node.js 22 or later: since release 0.2.1 the package requires it. Release 0.2.0 was the last release whose test suite ran on Node 20, and Node 20 has been end of life since 2026-04-30 according to the Node.js release table (https://github.com/nodejs/Release).
 
 ## 1. Install the verifier
 
     npm install -g riftseal
 
 This installs one command, riftseal-verify. It is the same verifier that the conformance suite runs; it has no network code and no telemetry.
+
+Since release 0.2.0 the software writes its objects with the profile's table version 1.2av. A verifier of release 0.1.2 reads such an object as UNKNOWN_PROFILE_VERSION and exits 2, so a receipt written by release 0.2.0 or later needs a verifier of release 0.2.0 or later.
 
 ## 2. Download the bundle
 
@@ -506,7 +512,7 @@ For each change that went through the gate, one file, bundle.cbor, that you can 
 
 The verifier returns a verdict with reasons and a ceiling: the strongest claim this receipt supports. On the GitHub path the ceiling is decision. That means the bundle proves the approval and the observed outcome; it does not prove that the platform could not have merged without it. The receipt says this about itself, in a field the verifier reads.
 
-Against your three questions: the approval is bound to the content digest and to the digest of the rendering the approver saw, so "for that content" is answered by the file itself. "Before it took effect" is answered by the required check, which consumes the approval and without which GitHub does not merge; the receipt carries the consumed approval and the observed merge, not a proof of its own creation time. "Not written afterwards" is the question the receipt answers least today: it is written after the merge by design, signed with the operator's keys, and the independent time evidence is the platform's check-run and merge timestamps; an anchored log is on the roadmap and is not claimed.
+Against your three questions: the approval is bound to the content digest and to the digest of the rendering the approver saw, so "for that content" is answered by the file itself. "Before it took effect" is answered by the required check, which consumes the approval and without which GitHub does not merge; the receipt carries the consumed approval and the observed merge, not a proof of its own creation time. "Not written afterwards" is the question the receipt answers least today: it is written after the merge by design, signed with the operator's keys, and the independent time evidence is the platform's check-run and merge timestamps; an anchored log is on the roadmap and is not claimed. Since release 0.2.0 a deployment that names a timestamp authority also carries a third party's RFC 3161 timestamp over each receipt's signature, taken before the receipt is written.
 
 A real one: the public receipt 0c939fc9 records pull request #62 of coderifts/demo, merged on 11 December 2026. It is the file the [check page](check.html) verifies, and the same change the engineering and platform pages use.
 
@@ -514,9 +520,9 @@ A real one: the public receipt 0c939fc9 records pull request #62 of coderifts/de
 
 A person's name. The receipt core carries no personal data; the mapping from credential to person is the operator's enrollment record, which you request from them as you would any access list.
 
-Completeness. One receipt is evidence about itself. That every change has a receipt is a separate claim, and the verifier reports it as unproven until an anchored log is in place.
+Completeness. One receipt is evidence about itself. That every change has a receipt is a separate claim, and the verifier reports it as unproven until an anchored log is in place. Since release 0.2.0 the operator can name the head of the receipt chain in the pin, and the verifier then places each receipt at, below or beyond that head; log completeness stays a separate field.
 
-Its own creation time. See above; until an anchored log and a verified timestamp chain ship, the platform's timestamps are the independent evidence of when the receipt was written.
+Its own creation time. See above; without a timestamp authority, and in releases before 0.2.0, the platform's timestamps are the independent evidence of when the receipt was written; an anchored log and a verified timestamp chain are not in release 0.2.1.
 
 Test results, risk assessments, rollback plans. Those live in the auditee's CI, review and runbooks. The receipt points at the change they belong to; it does not contain them.
 
@@ -540,7 +546,7 @@ SOX 404, PCAOB AS 2201 paragraph .B29, general controls over program changes: an
 
 ISAE 3402, A29 and A31: A29 allows automation "that provides for the consistent operation of the controls" to stand in for repeated evidence of operation, and A31 names controls that leave no evidence to test later. The gate is that automation, and the receipt is the evidence those controls otherwise would not leave.
 
-eIDAS and time: the receipt carries an instant with a stated error bound. In receipts written by release 0.1.0 on the GitHub path that instant is the deployment's own clock, not a network time source; since release 0.1.1 it is a reading of two NTS-authenticated network time sources, with the bound computed from the samples. An RFC 3161 timestamp can be attached, and today the verifier checks it against a key the operator pinned; certificate chain verification and qualified timestamps are on the roadmap, so no claim is made about them.
+eIDAS and time: the receipt carries an instant with a stated error bound. In receipts written by release 0.1.0 on the GitHub path that instant is the deployment's own clock, not a network time source; since release 0.1.1 it is a reading of two NTS-authenticated network time sources, with the bound computed from the samples. An RFC 3161 timestamp can be attached, and today the verifier checks it against a key the operator pinned; certificate chain verification and qualified timestamps are on the roadmap, so no claim is made about them. Since release 0.2.0 the hosted GitHub path requests such a timestamp before it writes the receipt, when the operator names a timestamp authority; on that path it does not raise the receipt's proves value.
 
 AI Act, Regulation 2024/1689, Articles 12 and 14, applicable to Annex III high-risk systems from 2 December 2027: establish first whether a high-risk AI system is in scope at all; a coding agent changing software usually is not. Where it is, the human approval over a rendering is a built-in oversight measure and is logged automatically; the receipt is the log of the gate's own decisions, not of the whole AI system, and it identifies the approver by credential, not by name.
 
@@ -642,7 +648,15 @@ Three measured notes:
 
 - The hosted GitHub path runs observe-only: it refuses a TPM store, its receipts carry enforcement observe and prove at most decision.
 - Since release 0.1.1 the time on the hosted path is a reading of two NTS-authenticated network time sources (RFC 8915); when the reading is not available, nothing is consumed and no receipt is written. Receipts written by release 0.1.0 carry the deployment's own clock with a fixed bound of 120 milliseconds, although their clock_source field reads nts.
-- Outbound connections on the hosted GitHub path, read from the code at commit c775ef9 (release 0.1.2): the GitHub REST API, a probe of the deployment's own public webhook URL, a TLS handshake with the deployment's own issuer endpoint during preflight, and the two network time sources named in the signed policy (NTS key exchange over TLS on port 4460, NTP over UDP on port 123). The code on this path contains no network timestamp client; the tunnel is run by the operator, not by this code. Other paths of the same package (the approver and executor clients, the broker, the database and the TPM transports) open their own connections and are not part of the hosted GitHub path.
+- Outbound connections on the hosted GitHub path, read from the code at commit c775ef9 (release 0.1.2): the GitHub REST API, a probe of the deployment's own public webhook URL, a TLS handshake with the deployment's own issuer endpoint during preflight, and the two network time sources named in the signed policy (NTS key exchange over TLS on port 4460, NTP over UDP on port 123). In release 0.1.2 the code on this path contained no network timestamp client; since release 0.2.0 the list adds the timestamp authority at the URL named by RIFTSEAL_RUNTIME_TSA_URL, over HTTP or HTTPS, when the policy names a tsa source and the variable is set. The tunnel is run by the operator, not by this code. Other paths of the same package (the approver and executor clients, the broker, the database and the TPM transports) open their own connections and are not part of the hosted GitHub path.
+
+## Releases 0.2.0 and 0.2.1 on the hosted path
+
+> Read from the code at commit 4b065de (release 0.2.1) of the riftseal repository.
+
+- Since release 0.2.0 the hosted runtime appends a signed line to receipt-checkpoints.jsonl in its store directory after every receipt, checks that record against the receipt chain at every start, and does not start when the two differ. In release 0.2.0 `riftseal-github pin-head` prints the last line as the pin's receipt_chain_head element, and `riftseal-provision pin-extend --receipt-chain-head` writes it into the pin the operator publishes. Since release 0.2.1 a record that is missing over a chain with receipts, or one line behind it, is continued at the start with one checkpoint_missing or checkpoint_behind alert in alerts.jsonl.
+- Since release 0.2.0 the hosted path can anchor each receipt with an RFC 3161 timestamp, as an option. The timestamp authority's address is the deployment's RIFTSEAL_RUNTIME_TSA_URL and its key is the tsa element of the policy's anchor_sources. The token goes into the receipt's unprotected header label 270 (3161-ctt) before the receipt is written, and the countersignature is then anchored. Without a token the receipt is written as before, and the issuer writes one anchor_unavailable alert per cause. In release 0.2.0 the token does not raise proves on the hosted observe path; the ceiling stays decision_observe. The reader of release 0.2.0 pins the authority's key by its subjectKeyIdentifier and does not read the token of an authority that identifies its signer by issuerAndSerialNumber.
+- In release 0.2.1, on the merge_group event, the required check reads the merge result tree, computes its tree_sha256 and compares it with the binding in the Permit; a different tree fails the check.
 
 ## Known limits
 
@@ -667,13 +681,15 @@ The issuer, the executor, the installer, both verifiers and the specification ar
 
 The npm package is the verifier: it checks receipts. The gate itself is the rest of the repository and a deployment: a GitHub App with its private key on your machine, the rulesets and merge queue the installer writes and measures, the approver's credential, the owner key on external media, and the preflight that fails while any of that is missing. [How it works](how-it-works.html) walks through the parts; the install guide in the repository walks through the commands.
 
+Release 0.2.0 adds two commands to a deployment: `riftseal-github pin-head`, which prints the head of the receipt chain for the pin, and `riftseal-provision anchor-sources set-tsa`, which names a timestamp authority in the policy; `riftseal-provision pin-extend --receipt-chain-head` writes the head into the pin. The section "Upgrading a deployment to 0.2.0" of docs/operations.md in the repository lists the steps from release 0.1.2.
+
 ## Onboarding and support: per organization
 
 A solo deployment on a laptop is a measured path and needs no help. A team deployment usually does: the mandate and policy for your repositories, the approver setup, the merge queue and rulesets on the platform, the keys and their custody, and the first audit pack. We do that with you, per organization, at a fixed scope agreed in advance. Pricing on request; there is no per-approval and no per-receipt price, and there never will be, because a price per decision would be a reason to skip decisions.
 
 ## Evidence assurance: on request
 
-For operators whose receipts will be read by auditors or regulators, the next release adds anchored logs (so that completeness becomes provable) and timestamp chain verification. These carry outside costs (timestamp authorities, witnesses) and are planned as a subscription per deployment. If this is what you need, tell us before it ships; it is built with the first such operator, not before.
+For operators whose receipts will be read by auditors or regulators, anchored logs (so that completeness becomes provable) and timestamp chain verification are planned; release 0.2.1 has neither, and release 0.2.0 added the RFC 3161 timestamp on each hosted receipt, checked against a key the operator pins. These carry outside costs (timestamp authorities, witnesses) and are planned as a subscription per deployment. If this is what you need, tell us before it ships; it is built with the first such operator, not before.
 
 ## Rendering translator add-on
 
